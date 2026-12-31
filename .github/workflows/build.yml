@@ -5,15 +5,15 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v7
-    - name: Setup MSVC Developer Command Prompt
-      uses: ilammy/msvc-dev-cmd@v1
-    - name: Compile SilentClean
-      run: |
-        cl.exe /O2 /std:c++17 main.cpp /Fe:SilentClean.exe /EHsc /link /SUBSYSTEM:WINDOWS user32.lib advapi32.lib shell32.lib
-    - name: Upload EXE as Artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: SilentClean-Binary
-        path: SilentClean.exe
+      - name: Checkout code
+        uses: actions/checkout@v7
+      - name: Setup MSVC Developer Command Prompt
+        uses: ilammy/msvc-dev-cmd@v1
+      - name: Compile SilentClean
+        run: |
+          cl.exe /O2 /std:c++17 main.cpp /Fe:SilentClean.exe /EHsc /link /SUBSYSTEM:WINDOWS user32.lib advapi32.lib shell32.lib
+      - name: Upload EXE as Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: SilentClean-Binary
+          path: SilentClean.exe

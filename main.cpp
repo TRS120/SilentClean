@@ -20,6 +20,24 @@ typedef LONG (WINAPI *NtSetSystemInformation)(
     ULONG SystemInformationLength
 );
 
+// --- Exact Argument Matching ---
+bool HasExactFlag(const wchar_t* flag) {
+    int argc = 0;
+    LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
+    if (!argv) return false;
+
+    bool found = false;
+    for (int i = 1; i < argc; ++i) {
+        if (_wcsicmp(argv[i], flag) == 0) {
+            found = true;
+            break;
+        }
+    }
+
+    LocalFree(argv);
+    return found;
+}
+
 // --- 1. RAM Cleaning Logic ---
 void EmptyStandbyList() {
     SetProcessWorkingSetSize(GetCurrentProcess(), (SIZE_T)-1, (SIZE_T)-1);
@@ -56,8 +74,22 @@ void CleanRegistry(HKEY hKeyRoot, const std::wstring& subKey) {
 
 // --- Main Entry ---
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow) {
-    std::string cmdLine = lpCmdLine ? lpCmdLine : "";
-    if (cmdLine.find("-et") != std::string::npos) {
+    (void)hInstance;
+    (void)hPrevInstance;
+    (void)lpCmdLine;
+    (void)nCmdShow;
+
+// Single-instance Mutex guard
+    HANDLE hMutex = CreateMutexW(nullptr, FALSE, L"Global\\SilentClean_SingleInstance_Mutex");
+    if (!hMutex) {
+        return 1;
+    }
+    if (GetLastError() == ERROR_ALREADY_EXISTS) {
+        CloseHandle(hMutex);
+        return 0;
+    }
+    
+    if (HasExactFlag(L"-et")) {
         EmptyStandbyList();
         return 0;
     }
@@ -82,5 +114,7 @@ if (bufferSize > 0) {
 }
     CleanRegistry(HKEY_CLASSES_ROOT, L"Local Settings\\Software\\Microsoft\\Windows\\Shell\\MuiCache");
     CleanRegistry(HKEY_CURRENT_USER, L"Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\MuiCache");
+
+    CloseHandle(hMutex);
     return 0;
 }

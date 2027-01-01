@@ -89,7 +89,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
         return 0;
     }
     
-    if (HasExactFlag(L"-et")) {
+    if (HasExactFlag(L"--et")) {
         EmptyStandbyList();
         return 0;
     }

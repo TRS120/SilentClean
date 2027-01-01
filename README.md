@@ -11,4 +11,4 @@ Usage:
 
 Run as Administrator for full cleanup.
 
-Use argument -et to only clean RAM.
+Use argument --et to only clean RAM.
